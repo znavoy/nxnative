@@ -460,9 +460,9 @@ static inline float nvn_fstep_elapsed(uint64_t elapsed_ns, int reset, double *re
     return (float)(ticks * 0.5);
 }
 // The cap the frame step holds for a target: 0 (off) for target 0; during a movie its picture rate decides (60 for 50+ fps, else 30, thermal cap aside);
-// otherwise 30 for target <= 30 or under the thermal cap, 40 for target <= 40 (caller still checks FRAME_STEP_120 and screen rate), else 60
+// otherwise 30 for target <= 30 or under the thermal cap, 40 for target <= 40 (caller still checks FRAME_STEP_120 and screen rate), 120 for target > 60 (caller checks FRAME_STEP_120, fps_max and screen rate), else 60
 static inline int nvn_fstep_cap(float target, int movie_hz, int thermal) {
     if (target <= 0) return 0;
     if (movie_hz) return movie_hz >= 50 && !thermal ? 60 : 30;
-    return target <= 30 || thermal ? 30 : target <= 40 ? 40 : 60;
+    return target <= 30 || thermal ? 30 : target <= 40 ? 40 : target > 60 ? 120 : 60;
 }

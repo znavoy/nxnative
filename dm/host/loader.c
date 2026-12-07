@@ -624,7 +624,8 @@ void dm_fps_state_apply(void) {
     // The step's unit, before the target: 120 (ticks of 1/120 s) for a stub that takes them, fixed for the run (nvn_fstep.h FSTEP_UNIT_OFF); 0 = vsyncs of 1/60 s
     uint32_t unit = g_fstep_t120 ? 120 : 0; __atomic_store_n((uint32_t *)(dm_fps_state + FSTEP_UNIT_OFF), unit, __ATOMIC_RELAXED);
     if (t == 40 && !g_fstep_t120) { LOG("[RED] DM_FPS_TARGET=40: this build's frame step takes whole vsyncs of 1/60 s only (no FRAME_STEP_120 stub), so 25 ms frames cannot be stepped; using 30"); t = 30; }
-    if (t != 0 && t != 30 && t != 40 && t != 60) { LOG("[RED] DM_FPS_TARGET=%s: must be 0, 30%s or 60; using the game's own frame step", e, g_fstep_t120 ? ", 40" : ""); t = 0; }
+    if (t == 120 && (!g_fstep_t120 || DM_GAME_FPS_MAX < 120)) { LOG("[RED] DM_FPS_TARGET=120: this build cannot step 1/120 s ticks; using 60"); t = 60; }
+    if (t != 0 && t != 30 && t != 40 && t != 60 && t != 120) { LOG("[RED] DM_FPS_TARGET=%s: must be 0, 30%s, 60%s; using the game's own frame step", e, g_fstep_t120 ? ", 40" : "", g_fstep_t120 && DM_GAME_FPS_MAX >= 120 ? " or 120" : ""); t = 0; }
     const char *variable = getenv("DM_VARIABLE_STEP");
     dm_fps_variable = g_fstep_variable && t == 60 && variable && !strcmp(variable, "1");
     if (g_fstep_variable) memset(dm_fps_state + FSTEP_RATIO_OFF, 0, FSTEP_VARIABLE_SIZE - FSTEP_RATIO_OFF);

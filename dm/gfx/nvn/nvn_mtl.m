@@ -31349,7 +31349,8 @@ static void link_sync(void) {   // Called every frame by the game's present thre
     int tgt = mtl_fps_target();
     int vrr120 = link_vrr_120();
     if (!g_present_link_env && want && tgt == 30 && !vrr120 && link_30hz() && !fg_on()) want = 3;   // 30 Hz power-saving mode when the link rate is automatic (not with frame generation, which shows a frame on every 60 Hz tick)
-    if (!g_present_link_env && want && tgt == 40) want = 2;   // 40 fps needs the 120 Hz link (3 ticks = 25 ms) when the link rate is automatic
+    if (!g_present_link_env && want && (tgt == 40 || tgt == 120)) want = 2;   // 40 and 120 fps need the 120 Hz link (3 or 1 ticks) when the link rate is automatic
+    if (!g_present_link_env && want == 1 && fg_on() && tgt > 30 && front_screen_max_fps() >= 120) want = 2;   // 60 → 120 fps frame generation on a 120 Hz screen
     if (want) front_screen_match(want == 3 ? 30 : want == 2 ? 120 : 60);   // the game's rate: a variable-refresh screen goes to a fixed-rate mode at a multiple where it has one
     static int vrr_was; int vrr = want == 1 && vrr120;   // variable-refresh fullscreen that kept its mode: the 120 Hz link paces 60 and 30 fps (link_vrr_120)
     if (vrr != vrr_was) { vrr_was = vrr; MLOG("display link: %s (frame %llu)", vrr ? "120 Hz in fullscreen on a variable-refresh screen (DM_PRESENT_LINK=1 keeps 60 Hz)" : "60 Hz again (window, fixed-rate screen or another frame rate)", (unsigned long long)atomic_load(&g_cur_frame)); }
