@@ -38,7 +38,7 @@ class FrameRateOption(unittest.TestCase):
             for gid,platform,has in [('04007EF01F8AE000','mac',True),('04007EF01F8AE000','ios',True),('010056B015FE8000','mac',False),('010056B015FE8000','ios',False)]:   # Fortune's Weave (fps_max 120), NieR:Automata (none)
                 with patch.dict(settings.os.environ,{'SETTINGS_PLATFORM':platform}):
                     fps=next(s for s in settings.build(gid,tmp,'unused')['settings'] if s['env']=='DM_FPS_TARGET')
-                self.assertEqual(fps['default'],'60',gid)
+                self.assertEqual(fps['default'],'120' if has else '60',gid)
                 self.assertEqual(fps['options'],[['30','30 fps'],['60','60 fps']]+([['120','120 fps']] if has else []),(gid,platform))
 
     def test_40_only_where_the_frame_step_takes_ticks_of_1_120_s(self):
@@ -49,7 +49,7 @@ class FrameRateOption(unittest.TestCase):
                 p.write_text(header)
                 with patch.dict(settings.os.environ,{'SETTINGS_PLATFORM':platform}):
                     fps=next(s for s in settings.build('0400486024DEC000',tmp,'unused')['settings'] if s['env']=='DM_FPS_TARGET')
-                self.assertEqual(fps['default'],'60',(header,platform))
+                self.assertEqual(fps['default'],'120',(header,platform))
                 self.assertEqual(fps['options'],[['30','30 fps']]+([['40','40 fps']] if has else [])+[['60','60 fps'],['120','120 fps']],(header,platform))
 
 class UpscalerSetting(unittest.TestCase):
